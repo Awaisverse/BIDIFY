@@ -1,13 +1,17 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useAuction } from '../hooks/useAuction';
 import { useBids } from '../hooks/useBids';
 import bidService from '../services/bidService';
+import auctionService from '../services/auctionService';
 import LoadingSpinner from '../components/LoadingSpinner';
+import AuctionTimer from '../components/AuctionTimer';
+import SellerRating from '../components/SellerRating';
 
 const AuctionDetail = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { auction, loading: auctionLoading } = useAuction(id);
   const { bids, loading: bidsLoading } = useBids(id);
@@ -57,6 +61,50 @@ const AuctionDetail = () => {
         <strong>Type:</strong> {auction.type}
       </div>
 
+      {auction.type === 'timed' && auction.endTime && (
+        <div style={{ marginBottom: '1rem' }}>
+          <AuctionTimer
+            endTime={auction.endTime}
+            onEnd={() => {
+              // Auction ended - Cloud Function will handle this
+              console.log('Auction ended');
+            }}
+          />
+        </div>
+      )}
+
+      {auction.type === 'sealed' && (
+        <div style={{ padding: '1rem', backgroundColor: '#fff3e0', borderRadius: '4px', marginBottom: '1rem' }}>
+          <strong>Sealed Auction:</strong> Bids are hidden until the auction ends.
+        </div>
+      )}
+
+      {auction.buyNowPrice && (
+        <div style={{ marginBottom: '1rem', padding: '1rem', backgroundColor: '#e8f5e9', borderRadius: '4px' }}>
+          <strong>Buy Now Price:</strong> PKR {auction.buyNowPrice.toLocaleString()}
+          <button
+            onClick={() => {
+              if (!user) {
+                alert('Please login to buy now');
+                return;
+              }
+              navigate(`/auctions/${id}/buy-now`);
+            }}
+            style={{
+              marginLeft: '1rem',
+              padding: '0.5rem 1rem',
+              backgroundColor: '#4caf50',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            Buy Now
+          </button>
+        </div>
+      )}
+
       <h3>Place a Bid</h3>
       <form onSubmit={handlePlaceBid}>
         <input
@@ -86,6 +134,32 @@ const AuctionDetail = () => {
           ))}
         </ul>
       )}
+
+      {auction.status === 'ended' && user && auction.winnerId === user.uid && (
+        <div style={{ marginTop: '2rem', padding: '1rem', backgroundColor: '#e8f5e9', borderRadius: '4px' }}>
+          <h4>You Won This Auction!</h4>
+          <p>Share your experience by leaving a review.</p>
+          <button
+            onClick={() => navigate(`/auctions/${id}/review`)}
+            style={{
+              marginTop: '0.5rem',
+              padding: '0.5rem 1rem',
+              backgroundColor: '#4caf50',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            Write a Review
+          </button>
+        </div>
+      )}
+
+      <div style={{ marginTop: '2rem' }}>
+        <h3>Seller Information</h3>
+        <SellerRating sellerId={auction.sellerId} />
+      </div>
     </div>
   );
 };

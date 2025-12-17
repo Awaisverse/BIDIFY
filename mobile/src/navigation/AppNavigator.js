@@ -8,23 +8,34 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import HomeScreen from '../screens/HomeScreen';
 import LoginScreen from '../screens/LoginScreen';
+import SignupScreen from '../screens/SignupScreen';
+import AuctionsScreen from '../screens/AuctionsScreen';
+import AuctionDetailScreen from '../screens/AuctionDetailScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const AuthStack = () => (
-  <Stack.Navigator>
+  <Stack.Navigator screenOptions={{ headerShown: false }}>
     <Stack.Screen name="Login" component={LoginScreen} />
-    <Stack.Screen name="Signup" component={LoginScreen} />
+    <Stack.Screen name="Signup" component={SignupScreen} />
   </Stack.Navigator>
 );
 
 const MainTabs = () => (
   <Tab.Navigator>
     <Tab.Screen name="Home" component={HomeScreen} />
-    <Tab.Screen name="Auctions" component={HomeScreen} />
-    <Tab.Screen name="Profile" component={HomeScreen} />
+    <Tab.Screen name="Auctions" component={AuctionsScreen} />
+    <Tab.Screen name="Profile" component={ProfileScreen} />
   </Tab.Navigator>
+);
+
+const MainStack = () => (
+  <Stack.Navigator>
+    <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
+    <Stack.Screen name="AuctionDetail" component={AuctionDetailScreen} />
+  </Stack.Navigator>
 );
 
 const AppNavigator = () => {
@@ -32,7 +43,7 @@ const AppNavigator = () => {
 
   return (
     <NavigationContainer>
-      {isAuthenticated ? <MainTabs /> : <AuthStack />}
+      {isAuthenticated ? <MainStack /> : <AuthStack />}
     </NavigationContainer>
   );
 };
