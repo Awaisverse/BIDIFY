@@ -1,0 +1,33 @@
+{
+  "name": "bidify",
+  "version": "1.0.0",
+  "description": "BIDIFY: Celebrate, Bid, Own Unique - Auction platform for Pakistani creators",
+  "private": true,
+  "workspaces": [
+    "web",
+    "mobile",
+    "functions",
+    "shared"
+  ],
+  "scripts": {
+    "web:dev": "cd web && npm run dev",
+    "web:build": "cd web && npm run build",
+    "mobile:start": "cd mobile && npx expo start",
+    "mobile:android": "cd mobile && npx expo start --android",
+    "mobile:ios": "cd mobile && npx expo start --ios",
+    "functions:serve": "cd functions && npm run serve",
+    "functions:deploy": "cd functions && npm run deploy",
+    "install:all": "npm install && cd web && npm install && cd ../mobile && npm install && cd ../functions && npm install"
+  },
+  "keywords": [
+    "auction",
+    "marketplace",
+    "pakistan",
+    "firebase",
+    "react",
+    "expo"
+  ],
+  "author": "BIDIFY Team",
+  "license": "UNLICENSED"
+}
+
