@@ -1,36 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import auctionService from '../services/auctionService';
+import { useAuction } from '../hooks/useAuction';
+import { useBids } from '../hooks/useBids';
 import bidService from '../services/bidService';
+import LoadingSpinner from '../components/LoadingSpinner';
 
 const AuctionDetail = () => {
   const { id } = useParams();
   const { user } = useAuth();
-  const [auction, setAuction] = useState(null);
-  const [bids, setBids] = useState([]);
+  const { auction, loading: auctionLoading } = useAuction(id);
+  const { bids, loading: bidsLoading } = useBids(id);
   const [bidAmount, setBidAmount] = useState('');
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (id) {
-      // Subscribe to real-time auction updates
-      const unsubscribeAuction = auctionService.subscribeToAuction(id, (updatedAuction) => {
-        setAuction(updatedAuction);
-        setLoading(false);
-      });
-
-      // Subscribe to real-time bid updates
-      const unsubscribeBids = bidService.subscribeToAuctionBids(id, (updatedBids) => {
-        setBids(updatedBids);
-      });
-
-      return () => {
-        unsubscribeAuction();
-        unsubscribeBids();
-      };
-    }
-  }, [id]);
 
   const handlePlaceBid = async (e) => {
     e.preventDefault();
@@ -54,8 +35,8 @@ const AuctionDetail = () => {
     }
   };
 
-  if (loading) {
-    return <div>Loading auction...</div>;
+  if (auctionLoading) {
+    return <LoadingSpinner />;
   }
 
   if (!auction) {

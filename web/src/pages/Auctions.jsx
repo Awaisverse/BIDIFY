@@ -1,52 +1,42 @@
-import { useState, useEffect } from 'react';
-import auctionService from '../services/auctionService';
+import { useAuctions } from '../hooks/useAuctions';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import AuctionCard from '../components/AuctionCard';
+import LoadingSpinner from '../components/LoadingSpinner';
 
 const Auctions = () => {
-  const [auctions, setAuctions] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // Subscribe to real-time auction updates
-    const unsubscribe = auctionService.subscribeToActiveAuctions((updatedAuctions) => {
-      setAuctions(updatedAuctions);
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
+  const { auctions, loading } = useAuctions();
+  const { isAuthenticated } = useAuth();
 
   if (loading) {
-    return <div>Loading auctions...</div>;
+    return <LoadingSpinner />;
   }
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <h2>Active Auctions</h2>
+    <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+        <h2>Active Auctions</h2>
+        {isAuthenticated && (
+          <Link
+            to="/auctions/create"
+            style={{
+              padding: '0.75rem 1.5rem',
+              backgroundColor: '#1976d2',
+              color: 'white',
+              textDecoration: 'none',
+              borderRadius: '4px',
+            }}
+          >
+            Create Auction
+          </Link>
+        )}
+      </div>
       {auctions.length === 0 ? (
         <p>No active auctions at the moment.</p>
       ) : (
-        <div style={{ display: 'grid', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1rem' }}>
           {auctions.map((auction) => (
-            <div
-              key={auction.id}
-              style={{
-                border: '1px solid #ccc',
-                padding: '1rem',
-                borderRadius: '8px',
-              }}
-            >
-              <h3>
-                <Link to={`/auctions/${auction.id}`}>{auction.title}</Link>
-              </h3>
-              <p>{auction.description}</p>
-              <p>
-                <strong>Current Price:</strong> PKR {auction.currentPrice?.toLocaleString()}
-              </p>
-              <p>
-                <strong>Type:</strong> {auction.type}
-              </p>
-            </div>
+            <AuctionCard key={auction.id} auction={auction} />
           ))}
         </div>
       )}
