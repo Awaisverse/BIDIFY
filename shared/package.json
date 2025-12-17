@@ -1,0 +1,9 @@
+{
+  "name": "@bidify/shared",
+  "version": "1.0.0",
+  "description": "Shared code between web and mobile applications",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "private": true
+}
+
