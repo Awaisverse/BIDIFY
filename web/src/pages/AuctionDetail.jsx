@@ -4,7 +4,9 @@ import { useAuth } from '../context/AuthContext';
 import { useAuction } from '../hooks/useAuction';
 import { useBids } from '../hooks/useBids';
 import bidService from '../services/bidService';
+import auctionService from '../services/auctionService';
 import LoadingSpinner from '../components/LoadingSpinner';
+import AuctionTimer from '../components/AuctionTimer';
 
 const AuctionDetail = () => {
   const { id } = useParams();
@@ -56,6 +58,51 @@ const AuctionDetail = () => {
       <div style={{ marginBottom: '1rem' }}>
         <strong>Type:</strong> {auction.type}
       </div>
+
+      {auction.type === 'timed' && auction.endTime && (
+        <div style={{ marginBottom: '1rem' }}>
+          <AuctionTimer
+            endTime={auction.endTime}
+            onEnd={() => {
+              // Auction ended - Cloud Function will handle this
+              console.log('Auction ended');
+            }}
+          />
+        </div>
+      )}
+
+      {auction.type === 'sealed' && (
+        <div style={{ padding: '1rem', backgroundColor: '#fff3e0', borderRadius: '4px', marginBottom: '1rem' }}>
+          <strong>Sealed Auction:</strong> Bids are hidden until the auction ends.
+        </div>
+      )}
+
+      {auction.buyNowPrice && (
+        <div style={{ marginBottom: '1rem', padding: '1rem', backgroundColor: '#e8f5e9', borderRadius: '4px' }}>
+          <strong>Buy Now Price:</strong> PKR {auction.buyNowPrice.toLocaleString()}
+          <button
+            onClick={async () => {
+              if (!user) {
+                alert('Please login to buy now');
+                return;
+              }
+              // TODO: Implement buy now flow (Phase 15)
+              alert('Buy Now feature coming soon!');
+            }}
+            style={{
+              marginLeft: '1rem',
+              padding: '0.5rem 1rem',
+              backgroundColor: '#4caf50',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            Buy Now
+          </button>
+        </div>
+      )}
 
       <h3>Place a Bid</h3>
       <form onSubmit={handlePlaceBid}>

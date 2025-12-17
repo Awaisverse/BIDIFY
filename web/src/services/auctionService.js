@@ -54,6 +54,28 @@ class AuctionService {
     }
   }
 
+  // Get auctions by type
+  async getAuctionsByType(type, limitCount = 20) {
+    try {
+      const auctionsRef = collection(db, 'auctions');
+      const q = query(
+        auctionsRef,
+        where('status', '==', 'active'),
+        where('type', '==', type),
+        orderBy('createdAt', 'desc'),
+        limit(limitCount)
+      );
+      const querySnapshot = await getDocs(q);
+      const auctions = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      return { success: true, data: auctions };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
   // Create new auction
   async createAuction(auctionData) {
     try {
@@ -67,6 +89,21 @@ class AuctionService {
       };
       const docRef = await addDoc(auctionsRef, newAuction);
       return { success: true, id: docRef.id };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  // Activate auction (change from draft to active)
+  async activateAuction(auctionId) {
+    try {
+      const auctionRef = doc(db, 'auctions', auctionId);
+      await updateDoc(auctionRef, {
+        status: 'active',
+        startTime: Timestamp.now(),
+        updatedAt: Timestamp.now(),
+      });
+      return { success: true };
     } catch (error) {
       return { success: false, error: error.message };
     }
@@ -113,7 +150,25 @@ class AuctionService {
       callback(auctions);
     });
   }
+
+  // Subscribe to auctions by type (real-time)
+  subscribeToAuctionsByType(type, callback, limitCount = 20) {
+    const auctionsRef = collection(db, 'auctions');
+    const q = query(
+      auctionsRef,
+      where('status', '==', 'active'),
+      where('type', '==', type),
+      orderBy('createdAt', 'desc'),
+      limit(limitCount)
+    );
+    return onSnapshot(q, (querySnapshot) => {
+      const auctions = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      callback(auctions);
+    });
+  }
 }
 
 export default new AuctionService();
-
