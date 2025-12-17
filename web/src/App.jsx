@@ -3,6 +3,9 @@ import { AuthProvider } from './context/AuthContext'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
+import Profile from './pages/Profile'
+import Auctions from './pages/Auctions'
+import AuctionDetail from './pages/AuctionDetail'
 
 function App() {
   return (
@@ -12,6 +15,9 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/auctions" element={<Auctions />} />
+          <Route path="/auctions/:id" element={<AuctionDetail />} />
         </Routes>
       </Router>
     </AuthProvider>
