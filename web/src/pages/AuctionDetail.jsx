@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useAuction } from '../hooks/useAuction';
 import { useBids } from '../hooks/useBids';
@@ -10,6 +10,7 @@ import AuctionTimer from '../components/AuctionTimer';
 
 const AuctionDetail = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { auction, loading: auctionLoading } = useAuction(id);
   const { bids, loading: bidsLoading } = useBids(id);
@@ -81,13 +82,12 @@ const AuctionDetail = () => {
         <div style={{ marginBottom: '1rem', padding: '1rem', backgroundColor: '#e8f5e9', borderRadius: '4px' }}>
           <strong>Buy Now Price:</strong> PKR {auction.buyNowPrice.toLocaleString()}
           <button
-            onClick={async () => {
+            onClick={() => {
               if (!user) {
                 alert('Please login to buy now');
                 return;
               }
-              // TODO: Implement buy now flow (Phase 15)
-              alert('Buy Now feature coming soon!');
+              navigate(`/auctions/${id}/buy-now`);
             }}
             style={{
               marginLeft: '1rem',
