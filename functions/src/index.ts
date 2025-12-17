@@ -4,6 +4,7 @@ import * as functions from 'firebase-functions';
 export { validateBid } from './auctions/bidValidation';
 export { endAuction } from './auctions/endAuction';
 export { verifyCNIC } from './verification/nadraVerification';
+export { notifyNewBid, notifyAuctionEnded } from './notifications/bidNotifications';
 
 // Placeholder function
 export const helloWorld = functions.https.onRequest((request, response) => {
