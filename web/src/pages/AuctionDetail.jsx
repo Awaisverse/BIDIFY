@@ -7,6 +7,7 @@ import bidService from '../services/bidService';
 import auctionService from '../services/auctionService';
 import LoadingSpinner from '../components/LoadingSpinner';
 import AuctionTimer from '../components/AuctionTimer';
+import SellerRating from '../components/SellerRating';
 
 const AuctionDetail = () => {
   const { id } = useParams();
@@ -133,6 +134,32 @@ const AuctionDetail = () => {
           ))}
         </ul>
       )}
+
+      {auction.status === 'ended' && user && auction.winnerId === user.uid && (
+        <div style={{ marginTop: '2rem', padding: '1rem', backgroundColor: '#e8f5e9', borderRadius: '4px' }}>
+          <h4>You Won This Auction!</h4>
+          <p>Share your experience by leaving a review.</p>
+          <button
+            onClick={() => navigate(`/auctions/${id}/review`)}
+            style={{
+              marginTop: '0.5rem',
+              padding: '0.5rem 1rem',
+              backgroundColor: '#4caf50',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            Write a Review
+          </button>
+        </div>
+      )}
+
+      <div style={{ marginTop: '2rem' }}>
+        <h3>Seller Information</h3>
+        <SellerRating sellerId={auction.sellerId} />
+      </div>
     </div>
   );
 };

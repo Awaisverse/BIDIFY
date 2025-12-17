@@ -12,6 +12,8 @@ import Auctions from './pages/Auctions'
 import AuctionDetail from './pages/AuctionDetail'
 import CreateAuction from './pages/CreateAuction'
 import BuyNow from './pages/BuyNow'
+import CreateReview from './pages/CreateReview'
+import SellerReviews from './pages/SellerReviews'
 import NotificationBell from './components/NotificationBell'
 
 function App() {
@@ -43,6 +45,8 @@ function App() {
             <Route path="/auctions/create" element={<CreateAuction />} />
             <Route path="/auctions/:id" element={<AuctionDetail />} />
             <Route path="/auctions/:id/buy-now" element={<BuyNow />} />
+            <Route path="/auctions/:id/review" element={<CreateReview />} />
+            <Route path="/seller/:sellerId/reviews" element={<SellerReviews />} />
           </Routes>
         </div>
       </Router>
