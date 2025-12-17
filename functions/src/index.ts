@@ -1,7 +1,10 @@
 import * as functions from 'firebase-functions';
 
-// Placeholder for Cloud Functions
-export const helloWorld = functions.https.onRequest((request, response) => {
-  response.json({ message: 'BIDIFY Cloud Functions - Coming Soon' });
-});
+// Export all Cloud Functions
+export { validateBid } from './auctions/bidValidation';
+export { endAuction } from './auctions/endAuction';
 
+// Placeholder function
+export const helloWorld = functions.https.onRequest((request, response) => {
+  response.json({ message: 'BIDIFY Cloud Functions' });
+});
