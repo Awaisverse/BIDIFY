@@ -6,6 +6,7 @@ import Signup from './pages/Signup'
 import Profile from './pages/Profile'
 import Auctions from './pages/Auctions'
 import AuctionDetail from './pages/AuctionDetail'
+import CreateAuction from './pages/CreateAuction'
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
           <Route path="/signup" element={<Signup />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/auctions" element={<Auctions />} />
+          <Route path="/auctions/create" element={<CreateAuction />} />
           <Route path="/auctions/:id" element={<AuctionDetail />} />
         </Routes>
       </Router>
