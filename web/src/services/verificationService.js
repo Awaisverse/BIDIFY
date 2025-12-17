@@ -9,8 +9,7 @@ class VerificationService {
   // Submit CNIC for verification
   async submitCNICVerification(userId, cnicData) {
     try {
-      // TODO: Phase 8 - Integrate with NADRA Pak Identity API
-      // For now, store verification request
+      // Store verification request first
       const userRef = doc(db, 'users', userId);
       await updateDoc(userRef, {
         cnic: cnicData.cnic,
@@ -19,10 +18,22 @@ class VerificationService {
         cnicSubmittedAt: Timestamp.now(),
       });
       
-      // In Phase 8, this will call NADRA API
-      // const nadraResponse = await this.callNADRAAPI(cnicData);
+      // Call Cloud Function for NADRA verification
+      const { getFunctions, httpsCallable } = await import('firebase/functions');
+      const { default: app } = await import('../config/firebase');
+      const functions = getFunctions(app);
+      const verifyCNIC = httpsCallable(functions, 'verifyCNIC');
       
-      return { success: true, message: 'Verification request submitted' };
+      const result = await verifyCNIC({
+        cnic: cnicData.cnic,
+        name: cnicData.name,
+      });
+      
+      return {
+        success: result.data.success,
+        verified: result.data.verified,
+        message: result.data.message || 'Verification completed',
+      };
     } catch (error) {
       return { success: false, error: error.message };
     }
