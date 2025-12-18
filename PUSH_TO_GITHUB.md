@@ -1,6 +1,7 @@
 # Instructions to Push to GitHub
 
 ## Current Status
+
 ✅ All code is committed and ready to push
 ✅ Repository is configured with remote: https://github.com/Awaisverse/BIDIFY.git
 ✅ Main branch has all features merged
@@ -12,6 +13,7 @@ You need to authenticate with GitHub. Choose one of these methods:
 ### Method 1: Using Personal Access Token (Recommended)
 
 1. Generate a Personal Access Token:
+
    - Go to GitHub.com → Settings → Developer settings → Personal access tokens → Tokens (classic)
    - Generate new token with `repo` scope
    - Copy the token
@@ -61,8 +63,8 @@ git push -u origin main
 ## After Pushing
 
 Once pushed, you can:
+
 - View the repository at: https://github.com/Awaisverse/BIDIFY
 - Set up GitHub Actions for CI/CD
 - Add collaborators
 - Create issues and project boards
-
