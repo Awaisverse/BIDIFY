@@ -51,3 +51,4 @@ export const validateCNIC = (cnic: string): boolean => {
   return re.test(cnic);
 };
 
+

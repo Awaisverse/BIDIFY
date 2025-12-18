@@ -26,3 +26,4 @@ export const useAuction = (auctionId) => {
   return { auction, loading, error };
 };
 
+

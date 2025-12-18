@@ -72,3 +72,4 @@ const AuctionCard = ({ auction }) => {
 
 export default AuctionCard;
 
+

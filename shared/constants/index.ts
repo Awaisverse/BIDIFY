@@ -46,3 +46,4 @@ export const COLLECTIONS = {
 export const MIN_BID_INCREMENT = 100; // PKR
 export const MAX_BID_AMOUNT = 10000000; // PKR (10 million)
 
+

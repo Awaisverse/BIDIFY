@@ -9,7 +9,6 @@ import {
   getDocs,
   addDoc,
   updateDoc,
-  deleteDoc,
   query,
   where,
   orderBy,
@@ -18,24 +17,30 @@ import {
   Timestamp
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
+import { 
+  serviceWrapper, 
+  createSuccessResponse, 
+  createErrorResponse, 
+  transformSnapshot, 
+  addTimestamps,
+  createTimestamp
+} from '@shared/utils/firestoreHelpers';
 
 class AuctionService {
   // Get single auction
   async getAuction(auctionId) {
-    try {
+    return serviceWrapper(async () => {
       const auctionDoc = await getDoc(doc(db, 'auctions', auctionId));
       if (auctionDoc.exists()) {
-        return { success: true, data: { id: auctionDoc.id, ...auctionDoc.data() } };
+        return createSuccessResponse({ id: auctionDoc.id, ...auctionDoc.data() });
       }
-      return { success: false, error: 'Auction not found' };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
+      return createErrorResponse(new Error('Auction not found'));
+    });
   }
 
   // Get all active auctions
   async getActiveAuctions(limitCount = 20) {
-    try {
+    return serviceWrapper(async () => {
       const auctionsRef = collection(db, 'auctions');
       const q = query(
         auctionsRef,
@@ -44,19 +49,13 @@ class AuctionService {
         limit(limitCount)
       );
       const querySnapshot = await getDocs(q);
-      const auctions = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      return { success: true, data: auctions };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
+      return createSuccessResponse(transformSnapshot(querySnapshot));
+    });
   }
 
   // Get auctions by type
   async getAuctionsByType(type, limitCount = 20) {
-    try {
+    return serviceWrapper(async () => {
       const auctionsRef = collection(db, 'auctions');
       const q = query(
         auctionsRef,
@@ -66,19 +65,13 @@ class AuctionService {
         limit(limitCount)
       );
       const querySnapshot = await getDocs(q);
-      const auctions = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      return { success: true, data: auctions };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
+      return createSuccessResponse(transformSnapshot(querySnapshot));
+    });
   }
 
   // Create new auction
   async createAuction(auctionData) {
-    try {
+    return serviceWrapper(async () => {
       const auctionsRef = collection(db, 'auctions');
       const newAuction = {
         ...auctionData,
@@ -88,47 +81,41 @@ class AuctionService {
         updatedAt: Timestamp.now(),
       };
       const docRef = await addDoc(auctionsRef, newAuction);
-      return { success: true, id: docRef.id };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
+      return createSuccessResponse({ id: docRef.id });
+    });
   }
 
   // Activate auction (change from draft to active)
   async activateAuction(auctionId) {
-    try {
+    return serviceWrapper(async () => {
       const auctionRef = doc(db, 'auctions', auctionId);
       await updateDoc(auctionRef, {
         status: 'active',
         startTime: Timestamp.now(),
         updatedAt: Timestamp.now(),
       });
-      return { success: true };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
+      return createSuccessResponse();
+    });
   }
 
   // Update auction
   async updateAuction(auctionId, updates) {
-    try {
+    return serviceWrapper(async () => {
       const auctionRef = doc(db, 'auctions', auctionId);
       await updateDoc(auctionRef, {
         ...updates,
         updatedAt: Timestamp.now(),
       });
-      return { success: true };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
+      return createSuccessResponse();
+    });
   }
 
   // Subscribe to auction updates (real-time)
   subscribeToAuction(auctionId, callback) {
     const auctionRef = doc(db, 'auctions', auctionId);
-    return onSnapshot(auctionRef, (doc) => {
-      if (doc.exists()) {
-        callback({ id: doc.id, ...doc.data() });
+    return onSnapshot(auctionRef, (docSnap) => {
+      if (docSnap.exists()) {
+        callback({ id: docSnap.id, ...docSnap.data() });
       }
     });
   }
@@ -143,11 +130,7 @@ class AuctionService {
       limit(limitCount)
     );
     return onSnapshot(q, (querySnapshot) => {
-      const auctions = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      callback(auctions);
+      callback(transformSnapshot(querySnapshot));
     });
   }
 
@@ -162,11 +145,7 @@ class AuctionService {
       limit(limitCount)
     );
     return onSnapshot(q, (querySnapshot) => {
-      const auctions = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      callback(auctions);
+      callback(transformSnapshot(querySnapshot));
     });
   }
 }
