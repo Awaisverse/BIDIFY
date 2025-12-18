@@ -4,24 +4,21 @@
 
 import {
   collection,
-  doc,
-  addDoc,
-  getDocs,
   query,
   where,
   orderBy,
   limit,
   onSnapshot,
-  Timestamp,
   serverTimestamp
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
+import { serviceWrapper, createSuccessResponse, transformSnapshot } from '@shared/utils/firestoreHelpers';
 
 class BidService {
   // Place a bid
   async placeBid(auctionId, userId, amount) {
-    try {
-      // Validate bid amount (should be done server-side too)
+    return serviceWrapper(async () => {
+      const { addDoc } = await import('firebase/firestore');
       const bidsRef = collection(db, 'bids');
       const newBid = {
         auctionId,
@@ -31,15 +28,14 @@ class BidService {
         isWinning: false, // Will be updated by Cloud Function
       };
       const docRef = await addDoc(bidsRef, newBid);
-      return { success: true, id: docRef.id };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
+      return createSuccessResponse(null, docRef.id);
+    });
   }
 
   // Get bids for an auction
   async getAuctionBids(auctionId, limitCount = 50) {
-    try {
+    return serviceWrapper(async () => {
+      const { getDocs } = await import('firebase/firestore');
       const bidsRef = collection(db, 'bids');
       const q = query(
         bidsRef,
@@ -48,19 +44,14 @@ class BidService {
         limit(limitCount)
       );
       const querySnapshot = await getDocs(q);
-      const bids = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      return { success: true, data: bids };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
+      return createSuccessResponse(transformSnapshot(querySnapshot));
+    });
   }
 
   // Get user's bids
   async getUserBids(userId) {
-    try {
+    return serviceWrapper(async () => {
+      const { getDocs } = await import('firebase/firestore');
       const bidsRef = collection(db, 'bids');
       const q = query(
         bidsRef,
@@ -68,14 +59,8 @@ class BidService {
         orderBy('timestamp', 'desc')
       );
       const querySnapshot = await getDocs(q);
-      const bids = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      return { success: true, data: bids };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
+      return createSuccessResponse(transformSnapshot(querySnapshot));
+    });
   }
 
   // Subscribe to bids for an auction (real-time)
@@ -88,14 +73,11 @@ class BidService {
       limit(10)
     );
     return onSnapshot(q, (querySnapshot) => {
-      const bids = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      callback(bids);
+      callback(transformSnapshot(querySnapshot));
     });
   }
 }
 
 export default new BidService();
+
 

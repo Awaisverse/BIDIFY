@@ -106,3 +106,4 @@ const CNICVerification = () => {
 
 export default CNICVerification;
 
+

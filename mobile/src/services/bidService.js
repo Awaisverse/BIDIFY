@@ -72,3 +72,4 @@ class BidService {
 
 export default new BidService();
 
+

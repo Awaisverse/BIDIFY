@@ -24,3 +24,4 @@ export const useAuctions = (limit = 20) => {
   return { auctions, loading, error };
 };
 
+

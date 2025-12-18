@@ -25,3 +25,4 @@ export const useBids = (auctionId) => {
   return { bids, loading };
 };
 
+

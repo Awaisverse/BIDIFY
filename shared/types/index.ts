@@ -40,3 +40,4 @@ export interface Bid {
 export type AuctionType = 'standard' | 'sealed' | 'timed' | 'buy-now';
 export type AuctionStatus = 'draft' | 'active' | 'ended' | 'cancelled';
 
+

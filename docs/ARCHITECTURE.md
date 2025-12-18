@@ -75,3 +75,4 @@ functions/
 4. Services abstract Firebase implementation details
 5. Components depend on services, not Firebase directly
 
+

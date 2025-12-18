@@ -136,3 +136,4 @@ export const verifyCNIC = functions.https.onCall(async (data: NADRARequest, cont
   }
 });
 
+
